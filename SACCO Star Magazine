@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SACCO Star Magazine - Digital Publication</title>
+    <!-- Load Tailwind CSS CDN first -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Use Helvetica Neue font stack -->
+    <style>
+        /* Removed Google Fonts import for Inter */
+        body {
+            /* Updated font-family to Helvetica Neue */
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        /* Custom colors for Theme */
+        .filter-button.active {
+            background-color: #0080CC; /* accent (The new Blue: C100 M50 Y20 K0) */
+            color: #FFFFFF; /* White text for contrast */
+            font-weight: 700;
+        }
+        /* Custom style for the large banner ad placeholder */
+        .ad-banner {
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        /* Style for the sidebar list items index */
+        .sidebar-item-index {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #FFFFFF; /* White text for accent box */
+            background-color: #0080CC; /* accent */
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 128, 204, 0.4); /* Blue shadow */
+        }
+        
+        /* Mimic the subtle shadow and border look for cards */
+        .article-card {
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        }
+        
+        /* Custom styling for the horizontal scroll container */
+        .horizontal-scroll-container {
+            /* Enable horizontal scrolling and hide default scrollbar */
+            overflow-x: scroll;
+            -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
+            scrollbar-width: none; /* Firefox */
+        }
+        .horizontal-scroll-container::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        .horizontal-scroll-content {
+            white-space: nowrap; /* Prevent items from wrapping */
+            padding-bottom: 1rem; /* Space for a slight visual scroll cue */
+        }
+    </style>
+    
+    <script>
+        // Updated Tailwind config for the blue accent theme
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        'light-bg': '#F9FAFB', // Light Gray/White Background (Gray 50)
+                        'light-card': '#FFFFFF', // Pure White Card Background
+                        'dark-text': '#111827', // Near Black (Gray 900)
+                        'accent': '#0080CC', // Blue (C100 M50 Y20 K0)
+                        'secondary-text': '#4B5563', // Gray 600 for summaries
+                        'border-light': '#E5E7EB', // Gray 200 for borders
+                        'ad-bg': '#E1F5FE', // Very light blue background for ad contrast
+                        'secondary-accent': '#9CA3AF' // Gray 400 for secondary elements
+                    }
+                }
+            }
+        }
+
+        // Mock Data for News Articles
+        const mockArticles = [
+            { id: 1, category: 'SACCO News', title: 'New Liquidity Regulations to Impact Tier-1 SACCOs', summary: 'An in-depth report on the regulatory changes introduced by SASRA and their anticipated effect on large SACCO loan portfolios in Q1.', image: 'https://placehold.co/800x450/FFFFFF/111827?text=Regulatory+Finance', date: '2025-11-24T08:00:00Z', views: 850 },
+            { id: 2, category: 'SACCO News', title: 'KUSCCO Concludes Successful National Delegates Conference', summary: 'Key highlights and resolutions from the annual NDC, focusing on technology adoption and member education initiatives across Kenya.', image: 'https://placehold.co/800x450/FFFFFF/111827?text=NDC+Conference', date: '2025-11-23T14:30:00Z', views: 520 },
+            { id: 3, category: 'Advocacy', title: 'Call to Action: Increasing Tax Relief for Cooperative Dividends', summary: 'Our legislative affairs team outlines the push to secure greater tax benefits for members receiving dividends from their SACCO shares.', image: 'https://placehold.co/800x450/FFFFFF/111827?text=Tax+Advocacy', date: '2025-11-24T10:00:00Z', views: 1500 }, 
+            { id: 4, category: 'Opinion', title: 'Why SACCOs Need to Invest Heavily in Cybersecurity Training', summary: 'A critical perspective on the growing threats to member data and the mandatory steps cooperatives must take to secure their systems.', image: 'https://placehold.co/800x450/FFFFFF/111827?text=Cybersecurity', date: '2025-11-21T16:00:00Z', views: 3200 }, 
+            { id: 5, category: 'SACCO News', title: 'SACCO Leadership Workshop Dates Announced for Mombasa Region', summary: 'Details on the upcoming governance and risk management training sessions. RSVP link now open for delegates.', image: 'https://placehold.co/800x450/FFFFFF/111827?text=Mombasa+Training', date: '2025-11-20T12:00:00Z', views: 600 },
+            { id: 6, category: 'Exhale', title: 'Member Spotlight: How One Teacher Started a Successful Micro-Enterprise', summary: 'A human interest story on a SACCO member who leveraged their savings and loans to grow their business.', image: 'https://placehold.co/800x450/FFFFFF/111827?text=Member+Success', date: '2025-11-19T09:15:00Z', views: 4100 }, 
+            { id: 7, category: 'Editorial', title: 'The Rise of Digital Lending Platforms in Rural Areas', summary: 'An analysis of how mobile-based credit facilities are transforming access to finance for small holder farmers and local enterprises.', image: 'https://placehold.co/800x450/FFFFFF/111827?text=Digital+Lending', date: '2025-11-22T10:45:00Z', views: 1800 },
+            { id: 8, category: 'Advocacy', title: 'Lobbying Success: Government Adopts SACCO-backed Digital ID Standard', summary: 'The outcome of a year-long campaign to standardize digital identity verification for financial services across the sector.', image: 'https://placehold.co/800x450/FFFFFF/111827?text=Digital+ID+Standard', date: '2025-11-23T06:00:00Z', views: 2500 },
+            { id: 9, category: 'Opinion', title: 'The Future of SACCO Regulation: A Proactive Approach', summary: 'Guest writer explores balancing innovation with stringent financial controls to protect members’ funds.', image: 'https://placehold.co/800x450/FFFFFF/111827?text=Regulation+Future', date: '2025-11-17T18:00:00Z', views: 1200 },
+        ];
+        
+        // --- AD CUSTOMIZATION DATA ---
+        const adPlacements = {
+            topBanner: {
+                title: "Official SACCO Star Sponsor: FinTech Innovations Group",
+                link: "#",
+                // Updated colors to Blue
+                image: "https://placehold.co/1200x150/0080CC/FFFFFF?text=PREMIUM+SPONSOR+ADVERTISEMENT",
+                description: "Innovative core banking software and security services.",
+                size: "970x90", 
+                type: "banner"
+            },
+            inFeedAd: {
+                title: "Digital Transformation Conference 2025",
+                link: "#",
+                // Updated colors to Blue
+                image: "https://placehold.co/400x200/0080CC/E1F5FE?text=Event+Ad+Card+-+Register+Now",
+                description: "Join industry leaders to discuss the future of financial tech. Book your early bird ticket.",
+                type: "card"
+            }
+        };
+        // --- END AD CUSTOMIZATION DATA ---
+
+        // Global state for filtering and search
+        let currentFilter = 'All';
+        let currentSearchTerm = '';
+
+        /**
+         * Formats an ISO date string into a user-friendly format including the day.
+         */
+        function formatArticleDate(isoDateString) {
+            const date = new Date(isoDateString);
+            if (isNaN(date)) {
+                return 'Date N/A';
+            }
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric'
+            };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        // NEW: Function to render current system date in header
+        function renderCurrentDate() {
+            const dateElement = document.getElementById('current-date');
+            if (dateElement) {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dateElement.textContent = now.toLocaleDateString('en-US', options);
+            }
+        }
+
+        // Function to render the Top Ad Banner
+        function renderAdBanner() {
+            const ad = adPlacements.topBanner;
+            const container = document.getElementById('ad-banner-top');
+
+            container.innerHTML = `
+                <a href="${ad.link}" target="_blank" class="block w-full h-full ad-banner bg-ad-bg rounded-xl shadow-inner hover:opacity-90 transition duration-300 overflow-hidden border border-blue-200" aria-label="Advertisement: ${ad.title}">
+                    <img class="w-full object-cover hidden sm:block h-32" src="${ad.image}" alt="${ad.title}" onerror="this.onerror=null;this.src='https://placehold.co/1200x120/E1F5FE/0080CC?text=ADVERTISEMENT+-+Click+to+Learn+More'; this.classList.add('p-4', 'text-sm')">
+                    <div class="p-4 sm:hidden flex flex-col items-center">
+                        <span class="text-xs uppercase text-secondary-text opacity-70">Sponsored Content</span>
+                        <h3 class="text-lg font-bold text-dark-text">${ad.title.split(':')[1].trim()}</h3>
+                        <p class="text-xs text-secondary-text mt-1">${ad.description}</p>
+                    </div>
+                </a>
+            `;
+        }
+
+        // Function to render the Horizontal Recent Stories
+        function renderRecentStories() {
+            // Get ALL articles and sort by date descending
+            const recent = [...mockArticles]
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Select the new horizontal container
+            const container = document.getElementById('recent-stories-horizontal-content');
+            if (!container) return;
+
+            // Filter out the article already used as the featured story
+            const featuredArticleId = mockArticles[0].id;
+            const storiesForCarousel = recent.filter(article => article.id !== featuredArticleId).slice(0, 6);
+            
+            container.innerHTML = storiesForCarousel.map(article => {
+                const formattedDate = formatArticleDate(article.date);
+                // Use a smaller placeholder for carousel images
+                const imagePlaceholder = article.image || `https://placehold.co/320x180/E5E7EB/4B5563?text=Story`;
+
+                return `
+                    <div class="inline-block w-[80vw] sm:w-64 md:w-72 flex-shrink-0 mr-4 article-card bg-light-card rounded-xl shadow-md border border-border-light hover:shadow-lg transition duration-300 transform hover:-translate-y-0.5">
+                        <a href="#" class="block">
+                            <img class="w-full h-32 object-cover rounded-t-xl" 
+                                 src="${imagePlaceholder}" 
+                                 alt="${article.title}"
+                                 onerror="this.onerror=null;this.src='https://placehold.co/320x180/E5E7EB/4B5563?text=Story';">
+                            <div class="p-4">
+                                <p class="text-xs uppercase font-medium text-accent mb-1">${article.category}</p>
+                                <h4 class="text-base font-bold text-dark-text leading-tight hover:text-accent">${article.title}</h4>
+                                <p class="text-xs text-secondary-text mt-2">${formattedDate}</p>
+                            </div>
+                        </a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Function to render the Featured Article
+        function renderFeaturedArticle() {
+            const featured = mockArticles[0];
+            const container = document.getElementById('featured-story');
+            const formattedDate = formatArticleDate(featured.date);
+
+            container.innerHTML = `
+                <div class="md:flex bg-light-card rounded-xl overflow-hidden border border-border-light article-card transition duration-300 transform hover:shadow-blue-200 hover:shadow-xl">
+                    <div class="md:shrink-0 w-full md:w-1/2">
+                        <img class="h-64 w-full object-cover md:h-full" src="${featured.image}" alt="${featured.title}" onerror="this.onerror=null;this.src='https://placehold.co/800x450/E5E7EB/4B5563?text=Image+Unavailable+for+Featured+Story'">
+                    </div>
+                    <div class="p-8 md:w-1/2 flex flex-col justify-center">
+                        <div class="uppercase tracking-wide text-sm font-bold text-accent">${featured.category}</div>
+                        <h2 class="block mt-1 text-3xl leading-snug font-extrabold text-dark-text hover:text-accent cursor-pointer">${featured.title}</h2>
+                        <p class="mt-4 text-secondary-text text-lg">${featured.summary}</p>
+                        <div class="mt-4 text-xs text-secondary-text">Published: <span class="font-semibold text-dark-text">${formattedDate}</span></div>
+                        <a href="#" class="mt-6 inline-block bg-accent text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-blue-700 transition duration-300 shadow-lg">Read Full Report &rarr;</a>
+                    </div>
+                </div>
+            `;
+        }
+        
+        /**
+         * Renders content for the sidebar sections (Most Read).
+         */
+        function renderSidebarList(articles, containerId, showIndex = false) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            container.innerHTML = articles.map((article, index) => {
+                const indexHtml = showIndex ? `<div class="sidebar-item-index">${index + 1}</div>` : '';
+                const formattedDate = formatArticleDate(article.date);
+                
+                const imagePlaceholder = article.image || `https://placehold.co/80x80/E5E7EB/4B5563?text=Story`;
+
+                return `
+                    <div class="sidebar-item flex space-x-3 items-center hover:bg-gray-50 p-3 rounded-lg transition duration-200 cursor-pointer border-b border-gray-100 last:border-b-0">
+                        ${indexHtml}
+                        
+                        <!-- Mini Image Thumbnail -->
+                        <img class="w-16 h-16 object-cover rounded-md flex-shrink-0" 
+                             src="${imagePlaceholder}" 
+                             alt="${article.title}"
+                             onerror="this.onerror=null;this.src='https://placehold.co/80x80/E5E7EB/4B5563?text=Story';">
+
+                        <div>
+                            <p class="text-xs uppercase font-medium text-accent mb-1">${article.category}</p>
+                            <h4 class="text-sm font-semibold text-dark-text hover:text-accent leading-tight">${article.title}</h4>
+                            <p class="text-xs text-secondary-text mt-1">${formattedDate}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMostReadStories() {
+            const mostRead = [...mockArticles]
+                .sort((a, b) => b.views - a.views)
+                .slice(0, 5); 
+            
+            renderSidebarList(mostRead, 'most-read-stories-list', true);
+        }
+
+        // Function to render the Ad Card for the grid
+        function renderAdCard() {
+            const ad = adPlacements.inFeedAd;
+            return `
+                <div class="bg-ad-bg rounded-xl p-5 border border-blue-200 article-card text-center flex flex-col justify-center">
+                    <div class="uppercase tracking-wide text-xs font-semibold text-accent mb-2">Advertisement</div>
+                    <h3 class="mt-1 text-xl font-bold text-dark-text leading-snug">${ad.title}</h3>
+                    <p class="mt-2 text-sm text-secondary-text">${ad.description}</p>
+                    <a href="${ad.link}" target="_blank" class="mt-4 block bg-accent text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition duration-200 mx-auto w-3/4 shadow-lg">Learn More &rarr;</a>
+                </div>
+            `;
+        }
+
+        // NEW: Function to handle search input
+        window.handleSearch = function() {
+            const input = document.getElementById('search-input');
+            const searchTerm = input.value.trim().toLowerCase();
+            
+            if (searchTerm === '') {
+                // If search is empty, clear the search and revert to category filtering
+                clearSearch(true); 
+                return;
+            }
+
+            currentSearchTerm = searchTerm;
+            
+            // Render based on the search term, using a placeholder title
+            renderGridArticles('Search Results'); 
+        }
+
+        // NEW: Function to clear the search
+        window.clearSearch = function(render = true) {
+            // Reset the search state
+            currentSearchTerm = '';
+            const input = document.getElementById('search-input');
+            if (input) input.value = '';
+            
+            // Re-show filters and hide clear button
+            document.getElementById('filter-buttons').classList.remove('hidden');
+            document.getElementById('clear-search-button').classList.add('hidden');
+            
+            // If we need to re-render, revert to 'All' category filter
+            if (render) {
+                renderGridArticles('All');
+            }
+        }
+        
+        // Function to render the Grid Articles based on the filter OR search
+        function renderGridArticles(filterOrSearchTitle = 'All') {
+            currentFilter = filterOrSearchTitle;
+            
+            // Handle filter button visibility/active state only if not searching
+            if (currentSearchTerm === '') {
+                 document.getElementById('filter-buttons').classList.remove('hidden');
+                 document.getElementById('clear-search-button').classList.add('hidden');
+                 
+                // Highlight the active button
+                document.querySelectorAll('.filter-button').forEach(button => {
+                    button.classList.remove('active', 'bg-accent', 'text-white');
+                    button.classList.add('bg-gray-200', 'text-dark-text', 'hover:bg-gray-300');
+                });
+                const activeButton = document.getElementById(`filter-${filterOrSearchTitle.toLowerCase().replace(/\s/g, '-')}`);
+                if (activeButton) {
+                    activeButton.classList.add('active', 'bg-accent', 'text-white');
+                    activeButton.classList.remove('bg-gray-200', 'text-dark-text', 'hover:bg-gray-300');
+                }
+            } else {
+                // If searching, hide filters and show clear button
+                document.getElementById('filter-buttons').classList.add('hidden');
+                document.getElementById('clear-search-button').classList.remove('hidden');
+            }
+
+            // Determine which articles to use
+            let articlesToFilter = mockArticles.slice(1); // Exclude the featured article (id 1)
+
+            let filteredArticles;
+
+            if (currentSearchTerm) {
+                // Search Logic
+                const searchLower = currentSearchTerm;
+                filteredArticles = articlesToFilter.filter(article => {
+                    return article.title.toLowerCase().includes(searchLower) ||
+                           article.summary.toLowerCase().includes(searchLower) ||
+                           article.category.toLowerCase().includes(searchLower);
+                });
+            } else {
+                // Category Filter Logic
+                filteredArticles = articlesToFilter.filter(article => 
+                    filterOrSearchTitle === 'All' ? true : article.category === filterOrSearchTitle
+                );
+            }
+            
+            // Update the section title
+            const sectionTitle = document.getElementById('grid-section-title');
+            if (sectionTitle) {
+                sectionTitle.textContent = currentSearchTerm 
+                    ? `Results for "${currentSearchTerm}"` 
+                    : `Latest Industry Updates`;
+            }
+
+            const container = document.getElementById('article-grid');
+            container.innerHTML = ''; // Clear existing content
+
+            if (filteredArticles.length === 0) {
+                 container.innerHTML = `<div class="col-span-1 md:col-span-2 lg:col-span-3 text-center py-12 text-secondary-text">
+                    No articles found for 
+                    <strong>${currentSearchTerm ? `"${currentSearchTerm}"` : filterOrSearchTitle}</strong>.
+                 </div>`;
+                 return;
+            }
+
+            let articleCount = 0;
+            filteredArticles.forEach(article => {
+                // Only inject the ad if we are NOT searching and it's the 4th article position (index 3)
+                if (articleCount === 3 && currentSearchTerm === '') {
+                    container.innerHTML += renderAdCard();
+                }
+
+                const formattedDate = formatArticleDate(article.date);
+
+                const articleHtml = `
+                    <div class="bg-light-card rounded-xl p-5 border border-border-light article-card hover:shadow-lg transition duration-300 transform hover:-translate-y-0.5">
+                        <img class="rounded-lg mb-4 h-36 w-full object-cover" src="${article.image}" alt="${article.title}" onerror="this.onerror=null;this.src='https://placehold.co/400x200/E5E7EB/4B5563?text=Image+Unavailable+for+Story'">
+                        <div class="uppercase tracking-wide text-xs font-semibold text-accent">${article.category}</div>
+                        <h3 class="mt-1 text-lg font-bold text-dark-text hover:text-accent cursor-pointer leading-snug">${article.title}</h3>
+                        <p class="mt-2 text-sm text-secondary-text line-clamp-3">${article.summary}</p>
+                        <div class="mt-4 text-xs text-secondary-text font-semibold">${formattedDate}</div>
+                        <a href="#" class="mt-4 block text-accent text-sm font-medium hover:text-blue-700 transition duration-200">View Story &rarr;</a>
+                    </div>
+                `;
+                container.innerHTML += articleHtml;
+                articleCount++;
+            });
+        }
+
+        // Setup filter handlers
+        window.setupFilters = function() {
+            const filters = document.getElementById('filter-buttons');
+            filters.addEventListener('click', (e) => {
+                if (e.target.classList.contains('filter-button')) {
+                    const filter = e.target.dataset.filter;
+                    // Clear any active search before applying category filter
+                    clearSearch(false); 
+                    renderGridArticles(filter);
+                }
+            });
+            
+            // Setup Enter key listener for search
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleSearch();
+                }
+            });
+        };
+
+
+        // Main initialization function
+        window.onload = function() {
+            renderAdBanner(); 
+            renderRecentStories(); // Horizontal Stories
+            renderFeaturedArticle();
+            renderMostReadStories(); 
+            renderGridArticles('All'); // Initial load of all articles
+            setupFilters();
+            renderCurrentDate(); // Initial render of the date
+        };
+    </script>
+</head>
+
+<body class="bg-light-bg text-dark-text min-h-screen">
+
+    <!-- Header / Navigation (Sticky, uses light-card background) -->
+    <header class="bg-light-card shadow-lg sticky top-0 z-10 border-b-2 border-accent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center min-h-[80px] py-4">
+                <!-- Logo/Title: Bold Blue Accent -->
+                <div class="flex-shrink-0 flex flex-col justify-center">
+                    <span class="text-3xl font-extrabold text-accent font-['Helvetica_Neue']">SACCO Star <span class="text-dark-text font-light">MAGAZINE</span></span>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 mt-1 text-xs text-secondary-text hidden sm:flex">
+                        <p>
+                            <span class="text-accent mr-1">&#9993;</span> editorial@saccostar.com
+                        </p>
+                        <span class="hidden sm:inline text-gray-300">|</span>
+                        <!-- Calendar Date Element -->
+                        <p id="current-date" class="font-semibold text-dark-text"></p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" class="text-dark-text font-semibold hover:text-accent transition duration-150 border-b-2 border-transparent hover:border-accent pb-1">Home</a>
+                    <a href="#editorial" class="text-dark-text font-semibold hover:text-accent transition duration-150 border-b-2 border-transparent hover:border-accent pb-1">Editorial</a>
+                    <a href="#sacconews" class="text-dark-text font-semibold hover:text-accent transition duration-150 border-b-2 border-transparent hover:border-accent pb-1">SACCO News</a>
+                    <a href="#advocacy" class="text-dark-text font-semibold hover:text-accent transition duration-150 border-b-2 border-transparent hover:border-accent pb-1">Advocacy</a>
+                    <a href="#opinion" class="text-dark-text font-semibold hover:text-accent transition duration-150 border-b-2 border-transparent hover:border-accent pb-1">Opinion</a>
+                    <a href="#exhale" class="text-dark-text font-semibold hover:text-accent transition duration-150 border-b-2 border-transparent hover:border-accent pb-1">Exhale</a>
+                    <a href="#" class="text-dark-text font-semibold hover:text-accent transition duration-150 border-b-2 border-transparent hover:border-accent pb-1">Archive</a>
+                </nav>
+
+                <!-- Action Button -->
+                <div class="flex items-center space-x-4">
+                    <button class="bg-secondary-accent text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-500 transition duration-200 hidden md:block shadow-sm">
+                        Login
+                    </button>
+                    <button class="bg-accent text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition duration-200 shadow-md">
+                        Subscribe
+                    </button>
+                    <!-- Mobile Menu Button (Icon Placeholder) -->
+                    <button class="md:hidden text-dark-text hover:text-accent">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <!-- Top Ad Banner Placement -->
+        <section class="mb-10">
+            <div id="ad-banner-top" class="w-full bg-light-card rounded-xl overflow-hidden shadow-sm border border-border-light ad-banner">
+                <!-- Ad Banner will be injected here -->
+                <div class="text-secondary-text p-8">Loading Advertisement...</div>
+            </div>
+        </section>
+        
+        <!-- NEW SEARCH FEATURE SECTION (Between Banner and Filters/Tabs) -->
+        <section class="mb-10 p-5 bg-light-card rounded-xl shadow-lg border border-border-light">
+            <h2 class="text-xl font-bold text-dark-text mb-4">Search Our Archive</h2>
+            <div class="flex space-x-2">
+                <input type="text" id="search-input" placeholder="Search titles, summaries, and categories..." class="flex-grow p-3 border border-gray-300 rounded-lg focus:ring-accent focus:border-accent transition duration-150 text-dark-text" aria-label="Search site content">
+                
+                <button id="search-button" onclick="handleSearch()" class="bg-accent text-white px-4 py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-200 flex items-center shadow-md">
+                    <svg class="w-5 h-5 mr-0 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <span class="hidden sm:inline">Search</span>
+                </button>
+                
+                <button id="clear-search-button" onclick="clearSearch()" class="bg-gray-400 text-white px-4 py-3 rounded-lg font-semibold hover:bg-gray-500 transition duration-200 hidden shadow-md" title="Clear Search">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+        </section>
+        
+        <!-- Horizontal Recent Stories Slider -->
+        <section class="mb-14">
+            <h2 class="text-2xl font-bold mb-4 text-dark-text border-b border-border-light pb-2">Must-Read: Latest Stories</h2>
+            <div id="recent-stories-horizontal" class="horizontal-scroll-container">
+                <div id="recent-stories-horizontal-content" class="horizontal-scroll-content flex">
+                    <!-- Horizontal story cards will be injected here by JavaScript -->
+                    <div class="inline-block w-[80vw] sm:w-64 md:w-72 flex-shrink-0 mr-4 bg-gray-200 rounded-xl h-48 animate-pulse"></div>
+                    <div class="inline-block w-[80vw] sm:w-64 md:w-72 flex-shrink-0 mr-4 bg-gray-200 rounded-xl h-48 animate-pulse"></div>
+                    <div class="inline-block w-[80vw] sm:w-64 md:w-72 flex-shrink-0 mr-4 bg-gray-200 rounded-xl h-48 animate-pulse hidden sm:inline-block"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT LAYOUT: 2/3 Main Articles, 1/3 Sidebar -->
+        <div class="lg:grid lg:grid-cols-12 lg:gap-10">
+            
+            <!-- LEFT COLUMN (Main Content: Featured Story + Grid Articles) -->
+            <div class="lg:col-span-8">
+                
+                <!-- Featured Story Section -->
+                <section class="mb-14">
+                    <h1 class="text-4xl font-extrabold mb-8 text-dark-text border-b-2 border-accent pb-3">Featured SACCO Spotlight</h1>
+                    <div id="featured-story" class="min-h-[450px]">
+                        <!-- Featured story will be injected here by JavaScript -->
+                        <div class="animate-pulse bg-light-card rounded-xl p-8 h-[450px] border border-border-light shadow-lg">
+                            <div class="h-8 w-1/4 bg-gray-200 rounded-full mb-6"></div>
+                            <div class="h-6 w-3/4 bg-gray-200 rounded mb-4"></div>
+                            <div class="h-6 w-full bg-gray-200 rounded mb-2"></div>
+                            <div class="h-4 w-1/2 bg-gray-200 rounded"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Article Grid Section with Filtering -->
+                <section>
+                    <!-- Added ID to the section title to dynamically update on search -->
+                    <h2 id="grid-section-title" class="text-3xl font-bold mb-8 text-dark-text border-b border-border-light pb-3">Latest Industry Updates</h2>
+                    
+                    <!-- Category Filter Buttons (Hidden when searching) -->
+                    <div id="filter-buttons" class="flex flex-wrap gap-3 mb-10" role="group" aria-label="Article categories filter">
+                        <button data-filter="All" id="filter-all" class="filter-button text-sm px-4 py-2 rounded-full transition duration-150 bg-accent text-white font-bold shadow-md">All News</button>
+                        <button data-filter="SACCO News" id="filter-sacco-news" class="filter-button text-sm px-4 py-2 rounded-full transition duration-150 bg-gray-200 text-dark-text hover:bg-gray-300">SACCO News</button>
+                        <button data-filter="Editorial" id="filter-editorial" class="filter-button text-sm px-4 py-2 rounded-full transition duration-150 bg-gray-200 text-dark-text hover:bg-gray-300">Editorial</button>
+                        <button data-filter="Advocacy" id="filter-advocacy" class="filter-button text-sm px-4 py-2 rounded-full transition duration-150 bg-gray-200 text-dark-text hover:bg-gray-300">Advocacy</button>
+                        <button data-filter="Opinion" id="filter-opinion" class="filter-button text-sm px-4 py-2 rounded-full transition duration-150 bg-gray-200 text-dark-text hover:bg-gray-300">Opinion</button>
+                        <button data-filter="Exhale" id="filter-exhale" class="filter-button text-sm px-4 py-2 rounded-full transition duration-150 bg-gray-200 text-dark-text hover:bg-gray-300">Exhale (Lifestyle)</button>
+                    </div>
+
+
+                    <div id="article-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Grid articles and In-Feed Ad will be injected here by JavaScript -->
+                        <div class="animate-pulse bg-light-card rounded-xl p-5 h-72 shadow article-card border border-border-light">
+                            <div class="h-20 w-full bg-gray-200 rounded-lg mb-4"></div>
+                            <div class="h-3 w-1/3 bg-gray-200 rounded mb-2"></div>
+                            <div class="h-4 w-4/5 bg-gray-200 rounded mb-2"></div>
+                            <div class="h-3 w-2/3 bg-gray-200 rounded"></div>
+                        </div>
+                        <div class="animate-pulse bg-light-card rounded-xl p-5 h-72 shadow article-card border border-border-light hidden md:block">
+                            <div class="h-20 w-full bg-gray-200 rounded-lg mb-4"></div>
+                            <div class="h-3 w-1/3 bg-gray-200 rounded mb-2"></div>
+                            <div class="h-4 w-4/5 bg-gray-200 rounded mb-2"></div>
+                            <div class="h-3 w-2/3 bg-gray-200 rounded"></div>
+                        </div>
+                        <div class="animate-pulse bg-light-card rounded-xl p-5 h-72 shadow article-card border border-border-light hidden lg:block">
+                            <div class="h-20 w-full bg-gray-200 rounded-lg mb-4"></div>
+                            <div class="h-3 w-1/3 bg-gray-200 rounded mb-2"></div>
+                            <div class="h-4 w-4/5 bg-gray-200 rounded mb-2"></div>
+                            <div class="h-3 w-2/3 bg-gray-200 rounded"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- RIGHT COLUMN (Sidebar: Only Most Read) -->
+            <aside class="lg:col-span-4 mt-12 lg:mt-[95px] border-t border-border-light lg:border-t-0 pt-8 lg:pt-0">
+                
+                <!-- Most Read Stories Feature -->
+                <section class="mb-10 p-5 bg-light-card rounded-xl shadow article-card border border-border-light">
+                    <h3 class="text-xl font-bold mb-4 border-b-2 border-accent pb-2 text-dark-text">Most Read Stories</h3>
+                    <div id="most-read-stories-list" class="space-y-4">
+                        <!-- Most read stories injected here -->
+                        <div class="h-16 bg-gray-100 rounded animate-pulse"></div>
+                        <div class="h-16 bg-gray-100 rounded animate-pulse"></div>
+                    </div>
+                    <a href="#" class="mt-4 block text-center text-accent text-sm font-medium hover:text-blue-700 transition duration-200">View Most Popular &rarr;</a>
+                </section>
+
+            </aside>
+            
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-card mt-16 py-10 border-t border-border-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-sm text-secondary-text mb-8">
+                <div>
+                    <h3 class="font-bold text-dark-text mb-3 border-b border-gray-300 pb-1">Sections</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-accent">Home</a></li>
+                        <li><a href="#editorial" class="hover:text-accent">Editorial</a></li>
+                        <li><a href="#sacconews" class="hover:text-accent">SACCO News</a></li>
+                        <li><a href="#advocacy" class="hover:text-accent">Advocacy</a></li>
+                        <li><a href="#opinion" class="hover:text-accent">Opinion</a></li>
+                        <li><a href="#exhale" class="hover:text-accent">Exhale</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-dark-text mb-3 border-b border-gray-300 pb-1">Resources</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-accent">Magazine Archive</a></li>
+                        <li><a href="#" class="hover:text-accent">Events Calendar</a></li>
+                        <li><a href="#" class="hover:text-accent">SACCO Directory</a></li>
+                        <li><a href="#" class="hover:text-accent">Training & Workshops</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-dark-text mb-3 border-b border-gray-300 pb-1">Legal</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-accent">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-accent">Terms of Use</a></li>
+                        <li><a href="#" class="hover:text-accent">Advertising & Media Kit</a></li>
+                        <li><a href="#" class="hover:text-accent">Anti-Spam Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <!-- Added id="connect" to this heading for the header link -->
+                    <h3 id="connect" class="font-bold text-dark-text mb-3 border-b border-gray-300 pb-1">Connect</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-accent">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-accent">Join our Newsletter</a></li>
+                        <li class="flex space-x-3 mt-4 text-dark-text">
+                             <!-- Social Icons Placeholder (Facebook, X, LinkedIn, WhatsApp) -->
+                             <span class="text-xl hover:text-accent cursor-pointer">F</span>
+                             <span class="text-xl hover:text-accent cursor-pointer">X</span>
+                             <span class="text-xl hover:text-accent cursor-pointer">L</span>
+                             <span class="text-xl hover:text-accent cursor-pointer">W</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-border-light text-center text-secondary-text text-xs">
+                <p class="font-semibold mb-1">SACCO Star Magazine is a KUSCCO Digital Publication.</p>
+                <p>&copy; 2025 SACCO Star Magazine. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
